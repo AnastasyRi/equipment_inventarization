@@ -1,0 +1,119 @@
+# services:
+#   fpm:
+#     build: ./php/
+#     container_name: project-php
+#     depends_on:
+#       - mysql
+#     volumes:
+#       - ./src/laravel/:/var/www/html/:rw
+#     working_dir: /var/www/html/
+
+#   mysql:
+#     container_name: project-mysql
+#     env_file:
+#       - ./.env
+#     image: mysql:9.6
+
+#   phpmyadmin:
+#     container_name: project-phpmyadmin
+#     depends_on:
+#       - mysql
+#     environment:
+#       # - PMA_HOST=project-mysql 
+#       PMA_HOST=mysql 
+#       - PMA_PORT=3306
+#       - PMA_SSL=1
+#     image: phpmyadmin:5-apache
+#     ports:
+#       - "8081:80"
+#       - "443:443"
+
+#   nginx:
+#     container_name: project-nginx
+#     depends_on:
+#       - fpm
+#     image: nginx:1-alpine
+#     ports:
+#       - "8080:80"
+#       - "443:443"
+#     volumes:
+#       - ./nginx/certs/:/etc/ssl/certs/:ro
+#       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
+#       - ./nginx/private/:/etc/ssl/private/:ro
+#       - ./src/laravel/:/usr/share/nginx/html/:ro
+#       # +
+#       - ./src/laravel/:/usr/share/nginx/html/:ro 
+
+#       # + все что ниже
+#     networks:
+#       - project-network
+
+# networks:
+#   project-network:
+#     driver: bridge
+
+# volumes:
+#   mysql-data:
+
+services:
+  fpm:
+    build: ./php/
+    container_name: project-php
+    depends_on:
+      - mysql
+    volumes:
+      - ./src/laravel/:/var/www/html/:rw
+      
+    working_dir: /var/www/html/
+    networks:
+      - project-network
+
+  mysql:
+    container_name: project-mysql
+    env_file:
+      - ./.env
+    image: mysql:9.6
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - project-network
+
+  phpmyadmin:
+    container_name: project-phpmyadmin
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 100M
+    image: phpmyadmin:5-apache
+    ports:
+      - "8081:80"
+    networks:
+      - project-network
+
+  nginx:
+    container_name: project-nginx
+    depends_on:
+      - fpm
+    image: nginx:1-alpine
+    ports:
+      - "8080:80"
+      - "443:443"
+    volumes:
+      - ./nginx/certs/:/etc/ssl/certs/:ro
+      - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
+      - ./nginx/private/:/etc/ssl/private/:ro
+      - ./src/laravel/:/usr/share/nginx/html/:ro
+      
+    networks:
+      - project-network
+
+networks:
+  project-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
