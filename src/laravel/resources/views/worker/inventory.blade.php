@@ -12,6 +12,9 @@
     }
     $match = $total - $mismatch;
 @endphp
+<div style="margin-bottom: 20px;">
+    <a href="/ocr/upload" class="btn btn-success">Распознать оборудование</a>
+</div>
 
 <div style="display: flex; gap: 20px; margin-bottom: 20px;">
     <div style="background: #d4edda; padding: 15px; border-radius: 5px; flex: 1; text-align: center;">
@@ -77,7 +80,7 @@
                 </td>
                 <td>
                     @if($inv->getStatusColor() === 'red')
-                        <span style="color: red;">⚠️ Требует внимания</span>
+                        <span style="color: red;"> Требует внимания</span>
                     @else
                         <span style="color: green;">✓ Совпадает</span>
                     @endif

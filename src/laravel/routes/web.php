@@ -8,6 +8,7 @@ use App\Http\Controllers\WorkerController;
 // Аутентификация
 Route::get('/login', [AuthController::class, 'showLogin']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/register', [AuthController::class, 'showRegister']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/logout', [AuthController::class, 'logout']);
@@ -26,4 +27,12 @@ Route::get('/worker/inventory', [WorkerController::class, 'inventory']);
 // Корень
 Route::get('/', function () {
     return redirect('/login');
+});
+
+use App\Http\Controllers\OCRController;
+
+// Маршруты для распознавания
+Route::middleware('auth')->group(function () {
+    Route::get('/ocr/upload', [OCRController::class, 'showForm'])->name('ocr.upload');
+    Route::post('/ocr/recognize', [OCRController::class, 'recognize'])->name('ocr.recognize');
 });
