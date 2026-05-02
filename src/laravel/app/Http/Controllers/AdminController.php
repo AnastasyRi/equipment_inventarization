@@ -45,48 +45,50 @@ class AdminController extends Controller
     }
 
     public function listOfEquipments()
-    {
-        // Упрощённый запрос без eager loading
-        $equipments = DB::table('list_of_equipments')
-            ->leftJoin('equipment_types', 'list_of_equipments.type_id', '=', 'equipment_types.id')
-            ->leftJoin('users', 'list_of_equipments.user_id', '=', 'users.id')
-            ->select(
-                'list_of_equipments.*',
-                'equipment_types.naming as type_naming',
-                'equipment_types.type_name',
-                'users.name as user_name'
-            )
-            ->orderBy('list_of_equipments.cabinet')
-            ->get();
-        
-        $types = EquipmentType::all();
-        
-        return view('admin.list-of-equipments', compact('equipments', 'types'));
-    }
+{
+    $equipments = DB::table('list_of_equipments')
+        ->leftJoin('equipment_types', 'list_of_equipments.type_id', '=', 'equipment_types.id')
+        ->leftJoin('users', 'list_of_equipments.user_id', '=', 'users.id')
+        ->select(
+            'list_of_equipments.*',  // сюда входит поле floor
+            'equipment_types.naming as type_naming',
+            'equipment_types.type_name',
+            'users.name as user_name'
+        )
+        ->orderBy('list_of_equipments.floor')
+        ->orderBy('list_of_equipments.cabinet')
+        ->get();
+    
+    $types = EquipmentType::all();
+    
+    return view('admin.list-of-equipments', compact('equipments', 'types'));
+}
+   public function storeEquipment(Request $request)
+{
+    $request->validate([
+        'type_id' => 'required|exists:equipment_types,id',
+        'inventory_number' => 'required|string|unique:list_of_equipments,inventory_number',
+        'model' => 'nullable|string|max:255',
+        'plomb_number' => 'nullable|string|unique:list_of_equipments,plomb_number',
+        'serial_number' => 'nullable|string|unique:list_of_equipments,serial_number',
+        'cabinet' => 'nullable|string|max:20',
+        'comment' => 'nullable|string',
+    ]);
 
-    public function storeEquipment(Request $request)
-    {
-        $request->validate([
-            'type_id' => 'required|exists:equipment_types,id',
-            'inventory_number' => 'required|string|unique:list_of_equipments,inventory_number',
-            'plomb_number' => 'nullable|string|unique:list_of_equipments,plomb_number',
-            'serial_number' => 'nullable|string|unique:list_of_equipments,serial_number',
-            'cabinet' => 'nullable|string|max:20',
-            'comment' => 'nullable|string',
-        ]);
+    // Этаж рассчитается автоматически в модели
+    ListOfEquipment::create([
+        'type_id' => $request->type_id,
+        'model' => $request->model,
+        'inventory_number' => $request->inventory_number,
+        'plomb_number' => $request->plomb_number,
+        'serial_number' => $request->serial_number,
+        'cabinet' => $request->cabinet,
+        'comment' => $request->comment,
+        'user_id' => auth()->id(),
+    ]);
 
-        ListOfEquipment::create([
-            'type_id' => $request->type_id,
-            'inventory_number' => $request->inventory_number,
-            'plomb_number' => $request->plomb_number,
-            'serial_number' => $request->serial_number,
-            'cabinet' => $request->cabinet,
-            'comment' => $request->comment,
-            'user_id' => auth()->id(),
-        ]);
-
-        return redirect()->back()->with('success', 'Оборудование добавлено');
-    }
+    return redirect()->back()->with('success', 'Оборудование добавлено');
+}
 
     public function deleteEquipment($id)
     {

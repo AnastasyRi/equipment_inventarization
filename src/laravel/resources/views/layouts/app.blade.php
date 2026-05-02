@@ -92,6 +92,10 @@
         <div class="header">
             <h1>Система инвентаризации оборудования</h1>
             <div>
+                @if(auth()->user()->role === 'admin')
+    <a href="{{ route('admin.ocr-templates') }}"> Шаблоны распознавания</a>  <a href="{{ route('admin.tasks.index') }}">📋 Задания</a>
+@endif
+
                 @auth
                     <span>{{ auth()->user()->name }} ({{ auth()->user()->role }})</span>
                     <a href="/logout">Выход</a>

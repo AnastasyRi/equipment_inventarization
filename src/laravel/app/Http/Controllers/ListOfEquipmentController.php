@@ -6,6 +6,7 @@ use App\Http\Requests\Storelist_of_equipmentRequest;
 use App\Http\Requests\Updatelist_of_equipmentRequest;
 use App\Models\list_of_equipment;
 
+
 class ListOfEquipmentController extends Controller
 {
     /**
